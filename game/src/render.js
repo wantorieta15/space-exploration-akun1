@@ -8,7 +8,6 @@
 import { VIEW_W, VIEW_H, WORLD_W, WORLD_H } from './config.js';
 import { anomalyKindById } from './anomalies.js';
 import { bossById, bossPhaseName } from './bosses.js';
-import { modeById } from './modes.js';
 import { shipStats } from './ship.js';
 import { chartProgress } from './galaxy.js';
 import { currentSector } from './engine.js';
@@ -283,6 +282,15 @@ function drawHud(ctx, state) {
     ctx.font = 'bold 14px monospace';
     ctx.fillText(`CLOCK ${Math.ceil(state.raceClock)}s`, 1080, 44);
   }
+  // Boss warning banner: a red strip under the HUD in boss sectors.
+  if (sector.bossId !== null && state.boss) {
+    const def = bossById(sector.bossId);
+    ctx.fillStyle = 'rgba(120,10,26,0.85)';
+    ctx.fillRect(VIEW_W / 2 - 260, 52, 520, 26);
+    ctx.fillStyle = '#ffd7de';
+    ctx.font = 'bold 14px monospace';
+    ctx.fillText(`BOSS SECTOR — ${def.name} · ${bossPhaseName(state.boss.phase)}`, VIEW_W / 2 - 248, 70);
+  }
   // Mission tracker, top-left under the bar.
   const m = state.mission;
   if (m) {
@@ -371,8 +379,6 @@ function drawTitle(ctx, state) {
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 15px monospace';
   ctx.fillText('PICK A MODE  (keys 1-8, then Enter to launch)', 300, 310);
-  modeById(0);
-  const { MODES } = { MODES: null };
   const modes = [
     ['1', 'Survey', 'Classic charter'],
     ['2', 'Salvage', 'Wreck fields everywhere'],
@@ -401,7 +407,7 @@ function drawMap(ctx, state) {
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
   ctx.fillStyle = '#ffd23f';
   ctx.font = 'bold 26px monospace';
-  ctx.fillText('GALAXY ATLAS — 240 SECTORS, 12 REGIONS', 300, 60);
+  ctx.fillText('GALAXY ATLAS — 240 SECTORS, 12 REGIONS', 300, 64);
   for (const s of state.galaxy.sectors) {
     ctx.fillStyle = s.medalAwarded ? '#ffd23f' : s.visited ? '#5ef2d6' : s.bossId !== null ? '#ff5c7a' : '#4a6a9a';
     ctx.beginPath();
@@ -421,7 +427,7 @@ function drawMap(ctx, state) {
   ctx.fillText(`Medals ${state.medalsEarned}/240 · Sectors charted ${state.sectorsCharted} · Score ${state.score}`, 640, 690);
   ctx.fillStyle = '#9db8d8';
   ctx.font = '13px monospace';
-  ctx.fillText('Gold = medal earned · Teal = visited · Red = boss sector · M to close', 60, 40);
+  ctx.fillText('Gold = medal earned · Teal = visited · Red = boss sector · M to close', 60, 28);
 }
 
 function drawCodex(ctx, state) {

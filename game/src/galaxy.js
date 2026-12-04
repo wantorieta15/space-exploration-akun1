@@ -57,8 +57,9 @@ export function generateGalaxy(seed) {
       regionName: REGION_NAMES[region],
       name: sectorName(rng, id),
       // Map grid: 20 columns x 12 rows, so the galaxy map is a real atlas.
+      // Rows start at y=110 so the atlas title and legend never cover them.
       mapX: (id % 20) * 58 + 60,
-      mapY: Math.floor(id / 20) * 52 + 50,
+      mapY: Math.floor(id / 20) * 50 + 110,
       planets,
       station: rng.chance(0.45)
         ? { name: `${REGION_NAMES[region]} Station ${inRegion + 1}`, x: 1300, y: 900 }

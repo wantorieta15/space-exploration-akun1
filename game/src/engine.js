@@ -210,6 +210,30 @@ function bumpMission(state, verb) {
   if (m.progress >= m.goal) completeMission(state);
 }
 
+function tradeAtStation(state) {
+  const sector = currentSector(state);
+  if (!sector.station) return;
+  const ship = state.ship;
+  const d = Math.hypot(sector.station.x - ship.x, sector.station.y - ship.y);
+  if (d > 220) return;
+  if (ship.cargo > 0) {
+    const mode = modeById(state.modeId);
+    const payout = Math.round(ship.cargo * 8 * mode.tradeMul);
+    state.resources.credits += payout;
+    state.score += ship.cargo * 5;
+    logLine(state, `Sold ${ship.cargo} ore at ${sector.station.name}: +${payout} CR.`);
+    ship.cargo = 0;
+  }
+  if (ship.hull < ship.hullMax) {
+    const cost = 20;
+    if (state.resources.credits >= cost) {
+      state.resources.credits -= cost;
+      ship.hull = ship.hullMax;
+      logLine(state, `Hull repaired at ${sector.station.name} (-${cost} CR).`);
+    }
+  }
+}
+
 function mineNearby(state) {
   const ship = state.ship;
   for (const rock of state.asteroids) {
@@ -435,7 +459,7 @@ export function stepGame(state, input) {
     });
   }
   if (input.scan) scanNearby(state);
-  if (input.mine) mineNearby(state);
+  if (input.mine) { mineNearby(state); tradeAtStation(state); }
   if (input.jump) jumpSector(state, input.jump);
   stepDrones(state, dt);
   stepBoss(state, dt);
